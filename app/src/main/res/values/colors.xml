@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="checkbox_color">#2196F3</color>
+    <color name="gold">#FFD700</color>
+    <color name="silver">#A0A0A0</color>
+    <color name="Copper">#B87333</color>
+    <color name="grey">#C3C3C3</color>
+
+    <!-- 基础颜色 -->
+    <color name="light_background">#F5F7FA</color>
+    <color name="primary_text">#263238</color>
+    <color name="secondary_text">#78909C</color>
+    <color name="rank_text">#546E7A</color>
+
+    <!-- 渐变标题 -->
+    <color name="gradient_start">#C9B6FF</color>
+    <color name="gradient_end">#6C5CE7</color>
+
+    <!-- 奖牌颜色 -->
+
+    <color name="bronze">#CD7F32</color>
+
+    <!-- 高亮背景 -->
+    <color name="highlight_background">#E3F2FD</color>
+    <color name="highlight_text">#1976D2</color>
+
+
+    <color name="primaryColor">#3F51B5</color>
+    <color name="accentColor">#4CAF50</color>
+    <color name="textPrimary">#212121</color>
+    <color name="textSecondary">#757575</color>
+
+</resources>

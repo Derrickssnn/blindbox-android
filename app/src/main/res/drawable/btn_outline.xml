@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 按压状态 -->
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#F0F0F0" />  <!-- 按压时浅灰色背景 -->
+            <stroke
+                android:width="1dp"
+                android:color="#9E9E9E" />  <!-- 按压时深灰色边框 -->
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+
+    <!-- 默认状态 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="1dp"
+                android:color="#BDBDBD" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</selector>

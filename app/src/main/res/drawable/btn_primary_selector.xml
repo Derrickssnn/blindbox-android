@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 按压状态 -->
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#1A6BC3" />  <!-- 深蓝色 -->
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <!-- 正常状态 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#2196F3" />  <!-- 亮蓝色 -->
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+</selector>
