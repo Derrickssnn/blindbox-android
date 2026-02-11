@@ -248,7 +248,7 @@ public class LoginActivity extends AppCompatActivity {
 
             @Override
             public void onResponse(Call call, Response response) throws IOException {
-                // 3. 成功/失败响应时：都要恢复按钮
+                // 成功/失败响应时：都要恢复按钮
                 // 注意：这里需要根据你的 handleLoginResponse 逻辑来决定
                 // 如果是登录成功跳转页面，可以不恢复；如果是密码错误，必须恢复。
 

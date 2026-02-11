@@ -61,6 +61,7 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 
 
+
 public class QuizActivity extends AppCompatActivity {
     private static final String TAG = "QuizActivity";
     private ViewPager2 viewPager;
@@ -77,9 +78,11 @@ public class QuizActivity extends AppCompatActivity {
     private TextView tvKnowledgeContent;
     private OkHttpClient aiClient;
     private Call currentAiCall;
-    private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
-    private static final String AUTHORIZATION_TOKEN = "bce-v3/ALTAK-wI9ogUDTaY191WfnfBWyW/82cae79be82275e4e4d9b8e77282cf914a7664d2";
-    private static final String APP_ID = "a8be4649-4027-4f6a-b371-342e78f2674f";
+    private ScrollView scrollView;
+    public static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
+    private static final String DASHSCOPE_API_KEY = "sk-cb37bb85e1b94fc9aea16b463a38cf42";
+//    private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
+//    private static final String APP_ID = "a8be4649-4027-4f6a-b371-342e78f2674f";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -87,7 +90,8 @@ public class QuizActivity extends AppCompatActivity {
 
         drawerLayout = findViewById(R.id.drawer_layout);
         knowledgeDrawer = findViewById(R.id.knowledge_drawer);
-        ScrollView scrollView = findViewById(R.id.scroll_view); // 需要给ScrollView添加id
+        scrollView = findViewById(R.id.scroll_view); // 需要给ScrollView添加id
+
 
         initViews();
         initClient();
@@ -146,7 +150,7 @@ public class QuizActivity extends AppCompatActivity {
             return;
         }
 
-        String url = URLHeader + "/software//software/question/questionList";
+        String url = URLHeader + "/software/software/question/questionList";
 
         Request request = new Request.Builder()
                 .url(url)
@@ -385,29 +389,227 @@ public class QuizActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    private void openKnowledgeDrawer() {
-        // 设置抽屉内容
-        tvKnowledgeContent = findViewById(R.id.tv_knowledge_content);
-        tvKnowledgeContent.setText("思考中...");
+//    private void openKnowledgeDrawer() {
+//        // 设置抽屉内容
+//        tvKnowledgeContent = findViewById(R.id.tv_knowledge_content);
+//        tvKnowledgeContent.setText("思考中...");
+//
+//        // 打开抽屉
+//        drawerLayout.openDrawer(GravityCompat.END);
+//
+//        // 取消之前的AI请求（如果有）
+//        cancelCurrentAIRequest();
+//
+//        // 获取当前题目内容作为提示
+//        if (!questionList.isEmpty() && currentQuestionIndex >= 0 && currentQuestionIndex < questionList.size()) {
+//            Question currentQuestion = questionList.get(currentQuestionIndex);
+//            String content = currentQuestion.getContent();
+//
+//            // 截取部分内容避免过长
+//            String query = content.length() > 200 ? content.substring(0, 200) + "..." : content;
+//            query = "请为这道题目提供知识提示：" + query;
+//
+//            createConversationForAI(query);
+//        } else {
+//            createConversationForAI("请为答题者提供一些通用的知识提示");
+//        }
+//    }
 
-        // 打开抽屉
+    private void openKnowledgeDrawer() {
+        // 1. UI 初始化
+        tvKnowledgeContent = findViewById(R.id.tv_knowledge_content);
+        tvKnowledgeContent.setText("AI 老师正在读题...");
         drawerLayout.openDrawer(GravityCompat.END);
 
-        // 取消之前的AI请求（如果有）
-        cancelCurrentAIRequest();
+        // 2. 取消旧请求
+        if (currentAiCall != null && !currentAiCall.isCanceled()) {
+            currentAiCall.cancel();
+        }
 
-        // 获取当前题目内容作为提示
-        if (!questionList.isEmpty() && currentQuestionIndex >= 0 && currentQuestionIndex < questionList.size()) {
-            Question currentQuestion = questionList.get(currentQuestionIndex);
-            String content = currentQuestion.getContent();
+        // 3. 检查是否有题目
+        if (questionList == null || questionList.isEmpty() || currentQuestionIndex < 0 || currentQuestionIndex >= questionList.size()) {
+            requestQwenAI("你好，请为我介绍一下你自己。");
+            return;
+        }
 
-            // 截取部分内容避免过长
-            String query = content.length() > 200 ? content.substring(0, 200) + "..." : content;
-            query = "请为这道题目提供知识提示：" + query;
+        // 4. 获取题目数据
+        Question q = questionList.get(currentQuestionIndex);
+        String[] options = q.getOptionsArray(); // 确保 Question 类里有这个方法
 
-            createConversationForAI(query);
-        } else {
-            createConversationForAI("请为答题者提供一些通用的知识提示");
+        // 5. 拼接选项字符串 (用 StringBuilder 避免内存浪费)
+        StringBuilder sbOptions = new StringBuilder();
+        if (options != null && options.length > 0) {
+            char label = 'A';
+            for (String opt : options) {
+                sbOptions.append(label).append(". ").append(opt).append("\n");
+                label++;
+            }
+        }
+
+        // 6. 构造 Prompt (提示词)
+        // 这里使用了简单的字符串拼接，你可以随意修改中文部分
+        String prompt = "你是一位循循善诱的老师，请你为给在答题的学生一点提示。\n\n" +
+                "【题目】：" + q.getContent() + "\n" +
+                "【选项】：\n" + sbOptions.toString() + "\n\n" +
+                "要求：\\n1. 回答不超过200字；\\n2. 解析知识点和选项；\\n3. 不要给出正确答案。";
+
+        // 7. 发送请求
+        requestQwenAI(prompt);
+    }
+
+
+    private void requestQwenAI(String prompt) {
+        // 1. 初始化 UI
+        runOnUiThread(() -> {
+            tvKnowledgeContent.setText("AI 老师正在思考中...\n");
+        });
+
+        String url = "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation";
+
+        JSONObject requestBody = new JSONObject();
+        try {
+            JSONObject message = new JSONObject();
+            message.put("role", "user");
+            message.put("content", prompt);
+
+            JSONArray messages = new JSONArray();
+            messages.put(message);
+
+            JSONObject input = new JSONObject();
+            input.put("messages", messages);
+
+            JSONObject parameters = new JSONObject();
+            parameters.put("incremental_output", true); // 增量输出
+            parameters.put("result_format", "message");
+
+            requestBody.put("model", "qwen-turbo");
+            requestBody.put("input", input);
+            requestBody.put("parameters", parameters);
+            // 注意：这里保留，虽然主要靠 Header 控制，但加上也不冲突
+            // requestBody.put("stream", true);
+
+        } catch (JSONException e) {
+            e.printStackTrace();
+            return;
+        }
+
+        Request request = new Request.Builder()
+                .url(url)
+                .post(RequestBody.create(JSON, requestBody.toString()))
+                .addHeader("Authorization", "Bearer " + DASHSCOPE_API_KEY)
+                .addHeader("Content-Type", "application/json")
+                .addHeader("X-DashScope-SSE", "enable") // 【关键修改】必须加这个 Header 才能开启流式！
+                .build();
+
+        currentAiCall = aiClient.newCall(request);
+
+        // 用于拼接内容
+        final StringBuilder contentBuilder = new StringBuilder();
+        // 标记是否已经清理过初始提示
+        final boolean[] isFirstToken = {true};
+
+        currentAiCall.enqueue(new Callback() {
+            @Override
+            public void onFailure(Call call, IOException e) {
+                Log.e("AI_DEBUG", "请求失败: " + e.getMessage());
+                runOnUiThread(() -> {
+                    if (!call.isCanceled()) {
+                        tvKnowledgeContent.setText("网络请求失败: " + e.getMessage());
+                    }
+                });
+            }
+
+            @Override
+            public void onResponse(Call call, Response response) throws IOException {
+                if (!response.isSuccessful()) {
+                    String errorBody = response.body() != null ? response.body().string() : "";
+                    Log.e("AI_DEBUG", "API 报错: " + response.code() + " - " + errorBody);
+                    runOnUiThread(() -> tvKnowledgeContent.setText("API 请求失败 (" + response.code() + ")"));
+                    return;
+                }
+
+                try (InputStream inputStream = response.body().byteStream();
+                     BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
+
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        // 跳过空行
+                        if (line.trim().isEmpty()) continue;
+
+                        // 1. 处理流式数据 (data: ...)
+                        if (line.startsWith("data:")) {
+                            handleStreamLine(line, contentBuilder, isFirstToken, scrollView);
+                        }
+                        // 2. 【兜底逻辑】处理非流式数据 (直接是 JSON 对象)
+                        // 你的日志显示之前进入了这里，现在加上处理逻辑，万一不是流式也能显示
+                        else if (line.trim().startsWith("{")) {
+                            handleJsonLine(line, contentBuilder, isFirstToken, scrollView);
+                        } else {
+                            Log.w("AI_DEBUG", "忽略未知行: " + line);
+                        }
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    Log.e("AI_DEBUG", "解析异常: " + e.getMessage());
+                }
+            }
+        });
+    }
+
+    // 抽取出来的处理流式行的方法
+    private void handleStreamLine(String line, StringBuilder contentBuilder, boolean[] isFirstToken, ScrollView scrollView) {
+        String jsonStr = line.substring(5).trim(); // 去掉 "data:"
+        if ("[DONE]".equals(jsonStr)) return;
+
+        try {
+            parseAndAppend(jsonStr, contentBuilder, isFirstToken, scrollView);
+        } catch (JSONException e) {
+            Log.e("AI_DEBUG", "流式JSON解析错误: " + jsonStr);
+        }
+    }
+
+    // 抽取出来的处理普通JSON行的方法（针对你日志里出现的情况）
+    private void handleJsonLine(String line, StringBuilder contentBuilder, boolean[] isFirstToken, ScrollView scrollView) {
+        try {
+            // 直接解析整行 JSON
+            parseAndAppend(line, contentBuilder, isFirstToken, scrollView);
+        } catch (JSONException e) {
+            Log.e("AI_DEBUG", "普通JSON解析错误: " + line);
+        }
+    }
+
+    // 通用的解析逻辑
+    private void parseAndAppend(String jsonStr, StringBuilder contentBuilder, boolean[] isFirstToken, ScrollView scrollView) throws JSONException {
+        JSONObject jsonResponse = new JSONObject(jsonStr);
+
+        if (jsonResponse.has("output")) {
+            JSONObject output = jsonResponse.getJSONObject("output");
+            JSONArray choices = output.getJSONArray("choices");
+            if (choices.length() > 0) {
+                JSONObject firstChoice = choices.getJSONObject(0);
+                JSONObject msg = firstChoice.getJSONObject("message");
+
+                // 获取内容
+                String content = msg.optString("content", "");
+
+                if (!content.isEmpty()) {
+                    contentBuilder.append(content);
+
+                    final String currentText = contentBuilder.toString();
+                    runOnUiThread(() -> {
+                        // 如果是第一次收到字，先清空之前的"思考中..."
+                        if (isFirstToken[0]) {
+                            tvKnowledgeContent.setText("");
+                            isFirstToken[0] = false;
+                        }
+                        tvKnowledgeContent.setText(currentText);
+
+                        if (scrollView != null) {
+                            scrollView.fullScroll(View.FOCUS_DOWN);
+                        }
+                    });
+                }
+            }
         }
     }
 
@@ -417,137 +619,8 @@ public class QuizActivity extends AppCompatActivity {
         }
     }
 
-    private void createConversationForAI(String query) {
-        String url = "https://qianfan.baidubce.com/v2/app/conversation";
 
-        JSONObject jsonBody = new JSONObject();
-        try {
-            jsonBody.put("app_id", APP_ID);
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
 
-        RequestBody body = RequestBody.create(JSON, jsonBody.toString());
-
-        Request request = new Request.Builder()
-                .url(url)
-                .post(body)
-                .header("Authorization", "Bearer " + AUTHORIZATION_TOKEN)
-                .header("Content-Type", "application/json")
-                .build();
-
-        currentAiCall = aiClient.newCall(request);
-        currentAiCall.enqueue(new Callback() {
-            @Override
-            public void onFailure(Call call, IOException e) {
-                runOnUiThread(() -> {
-                    if (!call.isCanceled()) {
-                        tvKnowledgeContent.setText("请求失败: " + e.getMessage());
-                    }
-                });
-            }
-
-            @Override
-            public void onResponse(Call call, Response response) throws IOException {
-                if (response.isSuccessful()) {
-                    String responseBody = response.body().string();
-                    try {
-                        JSONObject jsonResponse = new JSONObject(responseBody);
-                        String conversationId = jsonResponse.getString("conversation_id");
-                        executeConversationForAI(conversationId, query);
-                    } catch (JSONException e) {
-                        runOnUiThread(() -> tvKnowledgeContent.setText("解析会话ID失败"));
-                    }
-                } else {
-                    runOnUiThread(() -> tvKnowledgeContent.setText("请求失败: " + response.code()));
-                }
-            }
-        });
-    }
-
-    private void executeConversationForAI(String conversationId, String query) {
-        String url = "https://qianfan.baidubce.com/v2/app/conversation/runs";
-        JSONObject jsonBody = new JSONObject();
-        try {
-            jsonBody.put("app_id", APP_ID);
-            jsonBody.put("query", query);
-            jsonBody.put("stream", true);
-            jsonBody.put("conversation_id", conversationId);
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-
-        RequestBody body = RequestBody.create(JSON, jsonBody.toString());
-
-        Request request = new Request.Builder()
-                .url(url)
-                .post(body)
-                .header("Authorization", "Bearer " + AUTHORIZATION_TOKEN)
-                .header("Content-Type", "application/json")
-                .build();
-
-        currentAiCall = aiClient.newCall(request);
-        currentAiCall.enqueue(new Callback() {
-            @Override
-            public void onFailure(Call call, IOException e) {
-                runOnUiThread(() -> {
-                    if (!call.isCanceled()) {
-                        tvKnowledgeContent.setText("请求失败: " + e.getMessage());
-                    }
-                });
-            }
-
-            @Override
-            public void onResponse(Call call, Response response) throws IOException {
-                if (!response.isSuccessful()) {
-                    runOnUiThread(() -> tvKnowledgeContent.setText("请求失败: " + response.code()));
-                    return;
-                }
-
-                InputStream inputStream = response.body().byteStream();
-                BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
-                String line;
-                final StringBuilder fullResponse = new StringBuilder();
-
-                try {
-                    while ((line = reader.readLine()) != null) {
-                        if (line.startsWith("data: ")) {
-                            String jsonData = line.substring(6).trim();
-                            if (jsonData.isEmpty()) continue;
-
-                            try {
-                                JSONObject jsonObject = new JSONObject(jsonData);
-                                if (jsonObject.has("answer")) {
-                                    final String answerChunk = jsonObject.getString("answer");
-                                    fullResponse.append(answerChunk);
-
-                                    runOnUiThread(() -> {
-                                        tvKnowledgeContent.setText(fullResponse.toString());
-
-                                        // 自动滚动到底部
-                                        ScrollView scrollView = findViewById(R.id.scroll_view);
-                                        if (scrollView != null) {
-                                            scrollView.post(() -> scrollView.fullScroll(View.FOCUS_DOWN));
-                                        }
-                                    });
-                                }
-                            } catch (JSONException e) {
-                                Log.e("AI", "解析JSON失败", e);
-                            }
-                        }
-                    }
-                } catch (Exception e) {
-                    Log.e("AI", "读取流失败", e);
-                } finally {
-                    try {
-                        reader.close();
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
-                }
-            }
-        });
-    }
 
     @Override
     protected void onDestroy() {
