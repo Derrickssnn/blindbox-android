@@ -49,7 +49,7 @@ public class LoginActivity extends AppCompatActivity {
     // 防抖动变量
     private long lastClickTime = 0;
     private static final long FAST_CLICK_DELAY_TIME = 1000; // 1秒内算重复点击
-    private Button btnLogin; // 引用登录按钮的
+    private Button btnLogin; // 引用登录按钮
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
