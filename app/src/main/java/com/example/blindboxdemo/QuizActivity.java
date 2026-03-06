@@ -71,7 +71,7 @@ public class QuizActivity extends AppCompatActivity {
     private List<Question> questionList = new ArrayList<>();
     private int currentQuestionIndex = 0;
     private SharedPreferences sharedPreferences;
-    private static final String URLHeader = "http://192.168.50.14:8080";
+    private static final String URLHeader = BuildConfig.BASE_URL;
     private OkHttpClient client;
     private DrawerLayout drawerLayout;
     private LinearLayout knowledgeDrawer;

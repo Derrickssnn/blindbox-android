@@ -54,7 +54,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 public class RankFragment extends Fragment {
     private static final String TAG = "RankFragment";
-    private static final String URL_HEADER = "http://192.168.50.14:8080";
+    private static final String URL_HEADER = BuildConfig.BASE_URL;
     private static final String RANK_URL = URL_HEADER + "/software/software/user/leaderboard";
 
     private RecyclerView rvRankList;

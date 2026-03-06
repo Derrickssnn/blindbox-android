@@ -37,7 +37,7 @@ public class RegisterActivity extends AppCompatActivity {
     private EditText etName, etPassword, etConfirmPassword, etPhone, etEmail;
     private OkHttpClient client;
     private static final String TAG = "RegisterActivity";
-    private static final String URLHeader="http://192.168.50.14:8080";
+    private static final String URLHeader = BuildConfig.BASE_URL;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

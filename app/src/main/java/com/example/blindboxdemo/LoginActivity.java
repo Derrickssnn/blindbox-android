@@ -12,6 +12,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
+import com.example.blindboxdemo.BuildConfig;
 
 import android.widget.ImageView;
 import android.widget.Toast;
@@ -43,7 +44,7 @@ public class LoginActivity extends AppCompatActivity {
     private OkHttpClient client;
     private String uuid;
     private static final String TAG = "LoginActivity";
-    private static final String URLHeader="http://192.168.50.14:8080";
+    private static final String URLHeader = BuildConfig.BASE_URL;
 
     // 防抖动变量
     private long lastClickTime = 0;

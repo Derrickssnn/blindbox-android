@@ -5,12 +5,19 @@ plugins {
 android {
     compileSdk 30
 
+    // 加上这一块开启 BuildConfig
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId "com.example.blindboxdemo"
         minSdk 30
         targetSdk 35
         versionCode 1
         versionName "1.0"
+
+        buildConfigField "String", "BASE_URL", "\"http://192.168.1.101:8080\""
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

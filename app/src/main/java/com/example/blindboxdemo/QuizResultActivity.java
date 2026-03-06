@@ -70,7 +70,7 @@ public class QuizResultActivity extends AppCompatActivity {
     private Button btnContinue;
     private List<QuizActivity.Question> questionList;
     private int totalScore;
-    private static final String URLHeader = "http://192.168.50.14:8080";
+    private static final String URLHeader = BuildConfig.BASE_URL;
     private static final String TAG = "QuizResultActivity";
     @Override
     protected void onCreate(Bundle savedInstanceState) {
