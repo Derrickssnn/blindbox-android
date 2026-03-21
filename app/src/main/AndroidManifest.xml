@@ -37,8 +37,7 @@
             android:parentActivityName=".LoginActivity" />
 
         <activity
-            android:name=".QuizActivity"
-            android:theme="@style/Theme.AppCompat.Light.NoActionBar"/>
+            android:name=".QuizActivity" />
 
         <activity
             android:name=".QuizResultActivity"
